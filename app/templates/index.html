@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Library Management System — Manage books, customers, issues, and returns.">
+    <title>Library Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <span class="sidebar-logo">📚</span>
+            <h2>LibraryMS</h2>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#" class="nav-link active" data-tab="dashboard" id="nav-dashboard">
+                <span class="nav-icon">📊</span> Dashboard
+            </a></li>
+            <li><a href="#" class="nav-link" data-tab="books" id="nav-books">
+                <span class="nav-icon">📖</span> Books
+            </a></li>
+            <li><a href="#" class="nav-link" data-tab="customers" id="nav-customers">
+                <span class="nav-icon">👥</span> Customers
+            </a></li>
+            <li><a href="#" class="nav-link" data-tab="issue-return" id="nav-issue-return">
+                <span class="nav-icon">🔄</span> Issue / Return
+            </a></li>
+            <li><a href="#" class="nav-link" data-tab="history" id="nav-history">
+                <span class="nav-icon">📋</span> History
+            </a></li>
+            <li><a href="#" class="nav-link" data-tab="branches" id="nav-branches">
+                <span class="nav-icon">🏢</span> Branches
+            </a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
+            <h1 class="page-title" id="pageTitle">Dashboard</h1>
+            <div class="topbar-actions">
+                <span class="clock" id="liveClock"></span>
+            </div>
+        </header>
+
+        <!-- ═══════════════════════ DASHBOARD TAB ═══════════════════════ -->
+        <section class="tab-content active" id="tab-dashboard">
+            <div class="stats-grid">
+                <div class="stat-card stat-books">
+                    <div class="stat-icon">📚</div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="totalBooks">0</span>
+                        <span class="stat-label">Total Books</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-available">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="availableBooks">0</span>
+                        <span class="stat-label">Available</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-issued">
+                    <div class="stat-icon">📤</div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="booksIssued">0</span>
+                        <span class="stat-label">Issued</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-customers">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="totalCustomers">0</span>
+                        <span class="stat-label">Customers</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-branches">
+                    <div class="stat-icon">🏢</div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="totalBranches">0</span>
+                        <span class="stat-label">Branches</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-employees">
+                    <div class="stat-icon">🧑‍💼</div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="totalEmployees">0</span>
+                        <span class="stat-label">Employees</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <h2 class="card-title">Quick Actions</h2>
+                <div class="quick-actions">
+                    <button class="action-btn action-issue" onclick="switchTab('issue-return')">📤 Issue Book</button>
+                    <button class="action-btn action-return" onclick="switchTab('issue-return')">📥 Return Book</button>
+                    <button class="action-btn action-add-book" onclick="switchTab('books')">➕ Add Book</button>
+                    <button class="action-btn action-add-customer" onclick="switchTab('customers')">🧑‍🤝‍🧑 Add Customer</button>
+                </div>
+            </div>
+
+            <!-- Recent Issues -->
+            <div class="card">
+                <h2 class="card-title">Recent Issues</h2>
+                <div class="table-wrapper">
+                    <table class="data-table" id="recentIssuesTable">
+                        <thead>
+                            <tr>
+                                <th>Issue ID</th>
+                                <th>Customer</th>
+                                <th>Book</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentIssuesBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════════════════ BOOKS TAB ═══════════════════════ -->
+        <section class="tab-content" id="tab-books">
+            <div class="section-header">
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search by title, author, or category..." onkeyup="handleSearchKeyup(event)">
+                    <button class="btn btn-primary" onclick="searchBooks()" id="searchBtn">🔍 Search</button>
+                </div>
+                <button class="btn btn-success" onclick="openModal('addBookModal')" id="addBookBtn">➕ Add Book</button>
+            </div>
+
+            <div class="books-grid" id="booksGrid"></div>
+        </section>
+
+        <!-- ═══════════════════════ CUSTOMERS TAB ═══════════════════════ -->
+        <section class="tab-content" id="tab-customers">
+            <div class="section-header">
+                <h2>Registered Customers</h2>
+                <button class="btn btn-success" onclick="openModal('addCustomerModal')" id="addCustomerBtn">➕ Register Customer</button>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Address</th>
+                            <th>Registered</th>
+                            <th>Borrowed</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customersBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ═══════════════════════ ISSUE / RETURN TAB ═══════════════════════ -->
+        <section class="tab-content" id="tab-issue-return">
+            <div class="two-column">
+                <!-- Issue Book Card -->
+                <div class="card">
+                    <h2 class="card-title">📤 Issue Book</h2>
+                    <div class="form-group">
+                        <label for="issueCustomer">Customer</label>
+                        <select id="issueCustomer">
+                            <option value="">Select Customer...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="issueBook">Book (Available only)</label>
+                        <select id="issueBook">
+                            <option value="">Select Book...</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary btn-block" onclick="issueBook()" id="issueBtnAction">Issue Book</button>
+                </div>
+
+                <!-- Return Book Card -->
+                <div class="card">
+                    <h2 class="card-title">📥 Return Book</h2>
+                    <div class="form-group">
+                        <label for="returnCustomer">Customer</label>
+                        <select id="returnCustomer" onchange="loadCustomerIssuedBooks()">
+                            <option value="">Select Customer...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="returnBook">Book (Issued to this customer)</label>
+                        <select id="returnBook">
+                            <option value="">Select a customer first...</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-danger btn-block" onclick="returnBook()" id="returnBtnAction">Return Book</button>
+                </div>
+            </div>
+
+            <!-- Customer Borrowed Books -->
+            <div class="card">
+                <h2 class="card-title">📚 Customer's Currently Borrowed Books</h2>
+                <div class="form-group">
+                    <label for="customerBooksSelect">Select Customer</label>
+                    <select id="customerBooksSelect" onchange="showCustomerBooks()">
+                        <option value="">Select Customer...</option>
+                    </select>
+                </div>
+                <div id="customerBooksList"></div>
+            </div>
+        </section>
+
+        <!-- ═══════════════════════ HISTORY TAB ═══════════════════════ -->
+        <section class="tab-content" id="tab-history">
+            <div class="history-toggle">
+                <button class="btn btn-primary active" id="issueHistoryBtn" onclick="showHistory('issues')">Issue History</button>
+                <button class="btn btn-outline" id="returnHistoryBtn" onclick="showHistory('returns')">Return History</button>
+            </div>
+
+            <div class="table-wrapper" id="issueHistorySection">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Issue ID</th>
+                            <th>Customer</th>
+                            <th>Book</th>
+                            <th>ISBN</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="issueHistoryBody"></tbody>
+                </table>
+            </div>
+
+            <div class="table-wrapper hidden" id="returnHistorySection">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Return ID</th>
+                            <th>Customer</th>
+                            <th>Book</th>
+                            <th>ISBN</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="returnHistoryBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ═══════════════════════ BRANCHES TAB ═══════════════════════ -->
+        <section class="tab-content" id="tab-branches">
+            <h2 class="section-title">Library Branches</h2>
+            <div class="branches-grid" id="branchesGrid"></div>
+
+            <h2 class="section-title" style="margin-top: 40px;">Staff Directory</h2>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Position</th>
+                            <th>Salary</th>
+                            <th>Branch</th>
+                        </tr>
+                    </thead>
+                    <tbody id="employeesBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- ═══════════════════════ MODALS ═══════════════════════ -->
+
+    <!-- Add Book Modal -->
+    <div class="modal-overlay" id="addBookModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Add New Book</h3>
+                <button class="modal-close" onclick="closeModal('addBookModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="newBookISBN">ISBN *</label>
+                    <input type="text" id="newBookISBN" placeholder="e.g. 978-0-123-45678-9">
+                </div>
+                <div class="form-group">
+                    <label for="newBookTitle">Title *</label>
+                    <input type="text" id="newBookTitle" placeholder="Book title">
+                </div>
+                <div class="form-group">
+                    <label for="newBookAuthor">Author *</label>
+                    <input type="text" id="newBookAuthor" placeholder="Author name">
+                </div>
+                <div class="form-group">
+                    <label for="newBookCategory">Category</label>
+                    <input type="text" id="newBookCategory" placeholder="e.g. Fiction, History">
+                </div>
+                <div class="form-group">
+                    <label for="newBookPublisher">Publisher</label>
+                    <input type="text" id="newBookPublisher" placeholder="Publisher name">
+                </div>
+                <div class="form-group">
+                    <label for="newBookPrice">Rental Price (₹/day)</label>
+                    <input type="number" id="newBookPrice" placeholder="5.00" step="0.50" min="0">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('addBookModal')">Cancel</button>
+                <button class="btn btn-success" onclick="addBook()" id="saveBookBtn">Add Book</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Customer Modal -->
+    <div class="modal-overlay" id="addCustomerModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Register New Customer</h3>
+                <button class="modal-close" onclick="closeModal('addCustomerModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="newCustName">Full Name *</label>
+                    <input type="text" id="newCustName" placeholder="Customer name">
+                </div>
+                <div class="form-group">
+                    <label for="newCustAddress">Address</label>
+                    <input type="text" id="newCustAddress" placeholder="Customer address">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('addCustomerModal')">Cancel</button>
+                <button class="btn btn-success" onclick="addCustomer()" id="saveCustBtn">Register</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast container -->
+    <div id="toastContainer"></div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
